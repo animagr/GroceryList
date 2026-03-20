@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GroceryList</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111214;
+    --surface: #1a1b1f;
+    --surface-raised: #222328;
+    --border: #2a2b31;
+    --border-hover: #3d3e46;
+    --text-primary: #e8e6e3;
+    --text-secondary: #8a8a8e;
+    --text-muted: #5c5c61;
+    --accent: #e05c36;
+    --accent-green: #3a9a6b;
+    --accent-blue: #3b82c4;
+    --danger: #c44040;
+    --radius: 5px;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .header-left { display: flex; flex-direction: column; gap: 3px; }
+  .logo {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+  .tagline {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-header:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+    background: var(--surface-raised);
+  }
+  .btn-header svg { width: 13px; height: 13px; }
+
+  /* ── Sync status ── */
+  .sync-status {
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 3px 8px;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .sync-status.synced { color: var(--accent-green); }
+  .sync-status.syncing { color: var(--accent-blue); }
+  .sync-status.error { color: var(--danger); }
+  .sync-status.offline { color: var(--text-muted); }
+
+  .save-flash {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--surface-raised);
+    border: 1px solid var(--accent-green);
+    color: var(--accent-green);
+    font-size: 12px;
+    font-family: var(--mono);
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .save-flash.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── Settings panel ── */
+  .settings-panel {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    display: none;
+  }
+  .settings-panel.open { display: block; }
+  .settings-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .settings-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .settings-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .settings-desc a {
+    color: var(--accent-blue);
+    text-decoration: none;
+  }
+  .settings-field {
+    margin-bottom: 10px;
+  }
+  .settings-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .settings-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  .settings-input:focus { border-color: var(--border-hover); }
+  .settings-input::placeholder { color: var(--text-muted); }
+  .settings-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .btn-settings {
+    background: var(--accent-green);
+    border: none;
+    border-radius: var(--radius);
+    color: #fff;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: opacity 0.12s;
+  }
+  .btn-settings:hover { opacity: 0.85; }
+  .btn-settings.secondary {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .btn-settings.danger {
+    background: var(--danger);
+  }
+  .settings-status {
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 6px 0;
+  }
+  .settings-status.ok { color: var(--accent-green); }
+  .settings-status.err { color: var(--danger); }
+
+  /* ── Content ── */
+  .content {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 16px 20px 40px;
+  }
+
+  /* ── Recipe selector ── */
+  .recipe-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .recipe-select {
+    flex: 1;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 500;
+    padding: 10px 14px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a8e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    transition: border-color 0.12s;
+  }
+  .recipe-select:focus { border-color: var(--border-hover); }
+
+  .btn-recipe-action {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.12s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-recipe-action:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+    background: var(--surface-raised);
+  }
+  .btn-recipe-action.danger:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .recipe-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    cursor: pointer;
+  }
+  .recipe-title-input {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: none;
+    border: none;
+    border-bottom: 2px solid var(--accent);
+    outline: none;
+    font-family: var(--font);
+    width: 100%;
+    padding: 2px 0;
+    margin-bottom: 4px;
+  }
+
+  .list-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .list-header-left {
+    flex: 1;
+    min-width: 0;
+  }
+  .item-counter {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text-muted);
+  }
+
+  .btn-done {
+    background: var(--accent-green);
+    border: none;
+    border-radius: var(--radius);
+    color: #fff;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: opacity 0.12s;
+    flex-shrink: 0;
+  }
+  .btn-done:hover { opacity: 0.85; }
+  .btn-done:disabled { opacity: 0.4; cursor: default; }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent-green);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .grocery-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 10px;
+    border-radius: var(--radius);
+    transition: background 0.12s, opacity 0.2s;
+    cursor: pointer;
+  }
+  .grocery-item:hover { background: var(--surface); }
+  .grocery-item.checked { opacity: 0.4; }
+  .grocery-item.checked .item-text {
+    text-decoration: line-through;
+    text-decoration-color: var(--text-muted);
+  }
+
+  .item-checkbox {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border-hover);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    background: transparent;
+  }
+  .grocery-item.checked .item-checkbox {
+    border-color: var(--accent-green);
+    background: var(--accent-green);
+  }
+  .item-checkbox svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    color: #fff;
+    transition: opacity 0.12s;
+  }
+  .grocery-item.checked .item-checkbox svg { opacity: 1; }
+
+  .item-text {
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--text-primary);
+    line-height: 1.3;
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .item-actions {
+    display: flex;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .item-action-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 6px 8px;
+    font-size: 16px;
+    line-height: 1;
+    border-radius: 3px;
+    transition: color 0.12s;
+  }
+  .item-action-btn:hover { color: var(--text-primary); }
+  .item-action-btn.delete:hover { color: var(--danger); }
+
+  .checked-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 8px 0;
+  }
+
+  .add-item-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 4px 0;
+  }
+  .add-item-input {
+    flex: 1;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 16px;
+    padding: 10px 2px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  .add-item-input:focus { border-color: var(--border-hover); }
+  .add-item-input::placeholder { color: var(--text-muted); }
+
+  .btn-add-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.12s;
+  }
+  .btn-add-item:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+  }
+
+  .empty-main {
+    color: var(--text-muted);
+    font-size: 15px;
+    padding: 48px 0;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .empty-main-hint {
+    font-size: 12px;
+    margin-top: 8px;
+    color: var(--text-muted);
+    opacity: 0.6;
+  }
+  .empty-items {
+    color: var(--text-muted);
+    font-size: 14px;
+    text-align: center;
+    padding: 24px 0;
+    font-style: italic;
+  }
+
+  .item-edit-input {
+    background: var(--bg);
+    border: 1px solid var(--border-hover);
+    border-radius: 3px;
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 17px;
+    padding: 6px 8px;
+    outline: none;
+    width: 100%;
+  }
+
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+  .confirm-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 360px;
+    width: 90%;
+  }
+  .confirm-box p {
+    font-size: 14px;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .confirm-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .confirm-actions button {
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 8px 18px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+    transition: all 0.12s;
+  }
+  .confirm-actions button:hover {
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+  }
+  .confirm-actions .confirm-danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+  .confirm-actions .confirm-danger:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">GroceryList</div>
+    <div class="tagline">Recipes &middot; Shop &middot; Learn</div>
+  </div>
+  <div class="header-actions">
+    <span class="sync-status offline" id="sync-status">offline</span>
+    <button class="btn-header" onclick="syncPull()" title="Pull latest from cloud">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+      Sync
+    </button>
+    <button class="btn-header" onclick="toggleSettings()" title="JSONBin settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+  </div>
+</div>
+
+<div class="save-flash" id="save-flash">saved</div>
+
+<div class="settings-panel" id="settings-panel">
+  <div class="settings-box">
+    <div class="settings-title">Cloud Sync (JSONBin.io)</div>
+    <div class="settings-desc">
+      Free account at <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> &rarr; copy your Master Key from the API Keys page. Leave Bin ID blank on first use &mdash; it will be created automatically.
+    </div>
+    <div class="settings-field">
+      <label class="settings-label">Master Key</label>
+      <input class="settings-input" id="cfg-key" type="password" placeholder="$2a$10$..." autocomplete="off">
+    </div>
+    <div class="settings-field">
+      <label class="settings-label">Bin ID (auto-created if blank)</label>
+      <input class="settings-input" id="cfg-bin" type="text" placeholder="64a1b2c3d4e5f6..." autocomplete="off">
+    </div>
+    <div class="settings-status" id="settings-status"></div>
+    <div class="settings-actions">
+      <button class="btn-settings" onclick="saveSettings()">Save &amp; Connect</button>
+      <button class="btn-settings secondary" onclick="testConnection()">Test</button>
+      <button class="btn-settings secondary" onclick="toggleSettings()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+(function() {
+  var STORE_KEY = 'grocerylist-data';
+  var CFG_KEY = 'grocerylist-cfg';
+  var checkOrder = [];
+  var syncTimer = null;
+  var isSyncing = false;
+
+  var cfg = loadCfg();
+  var data = loadData();
+
+  function defaultData() { return { recipes: [], activeId: null }; }
+
+  function loadCfg() {
+    try {
+      var raw = localStorage.getItem(CFG_KEY);
+      return raw ? JSON.parse(raw) : { masterKey: '', binId: '' };
+    } catch(e) { return { masterKey: '', binId: '' }; }
+  }
+
+  function saveCfg() {
+    localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  }
+
+  function loadData() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultData();
+      var d = JSON.parse(raw);
+      if (!d.recipes) d.recipes = [];
+      return d;
+    } catch(e) { return defaultData(); }
+  }
+
+  function saveData() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    flashSave();
+    debouncedCloudPush();
+  }
+
+  function flashSave() {
+    var el = document.getElementById('save-flash');
+    el.textContent = 'saved';
+    el.style.borderColor = 'var(--accent-green)';
+    el.style.color = 'var(--accent-green)';
+    el.classList.add('visible');
+    clearTimeout(el._t);
+    el._t = setTimeout(function() { el.classList.remove('visible'); }, 1200);
+  }
+
+  // ── Cloud sync ──
+  function setSyncStatus(state, text) {
+    var el = document.getElementById('sync-status');
+    el.className = 'sync-status ' + state;
+    el.textContent = text || state;
+  }
+
+  function isConfigured() {
+    return cfg.masterKey && cfg.binId;
+  }
+
+  function debouncedCloudPush() {
+    if (!isConfigured()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(cloudPush, 1500);
+  }
+
+  function cloudPush() {
+    if (!isConfigured() || isSyncing) return;
+    isSyncing = true;
+    setSyncStatus('syncing', 'pushing...');
+
+    fetch('https://api.jsonbin.io/v3/b/' + cfg.binId, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': cfg.masterKey
+      },
+      body: JSON.stringify(data)
+    })
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function() {
+      setSyncStatus('synced', 'synced');
+      isSyncing = false;
+    })
+    .catch(function(err) {
+      setSyncStatus('error', 'sync failed');
+      isSyncing = false;
+      console.error('Cloud push failed:', err);
+    });
+  }
+
+  function cloudPull(callback) {
+    if (!isConfigured()) {
+      if (callback) callback(false);
+      return;
+    }
+    isSyncing = true;
+    setSyncStatus('syncing', 'pulling...');
+
+    fetch('https://api.jsonbin.io/v3/b/' + cfg.binId + '/latest?meta=false', {
+      method: 'GET',
+      headers: {
+        'X-Master-Key': cfg.masterKey
+      }
+    })
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function(json) {
+      // JSONBin v3 returns { record: {...} } with meta, or just {...} with meta=false
+      var record = json;
+      if (json.record && typeof json.record === 'object') {
+        record = json.record;
+      }
+      // Handle case where our data is nested one level deeper
+      if (record.recipes) {
+        data = record;
+      } else if (record.record && record.record.recipes) {
+        data = record.record;
+      } else {
+        // Fallback: use whatever we got if it has any array-like structure
+        console.warn('Unexpected response structure:', JSON.stringify(json).substring(0, 200));
+        data = defaultData();
+      }
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      render();
+      setSyncStatus('synced', 'synced');
+      isSyncing = false;
+      if (callback) callback(true);
+    })
+    .catch(function(err) {
+      setSyncStatus('error', 'pull failed');
+      isSyncing = false;
+      console.error('Cloud pull failed:', err);
+      if (callback) callback(false);
+    });
+  }
+
+  function cloudCreateBin(callback) {
+    if (!cfg.masterKey) { callback(false); return; }
+    setSyncStatus('syncing', 'creating bin...');
+
+    fetch('https://api.jsonbin.io/v3/b', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': cfg.masterKey,
+        'X-Bin-Name': 'grocerylist',
+        'X-Bin-Private': 'true'
+      },
+      body: JSON.stringify(data)
+    })
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function(json) {
+      var id = json.metadata && json.metadata.id;
+      if (id) {
+        cfg.binId = id;
+        saveCfg();
+        document.getElementById('cfg-bin').value = id;
+        setSyncStatus('synced', 'synced');
+        callback(true);
+      } else {
+        throw new Error('No bin ID returned');
+      }
+    })
+    .catch(function(err) {
+      setSyncStatus('error', 'create failed');
+      console.error('Create bin failed:', err);
+      callback(false);
+    });
+  }
+
+  // ── Settings UI ──
+  window.toggleSettings = function() {
+    var panel = document.getElementById('settings-panel');
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) {
+      document.getElementById('cfg-key').value = cfg.masterKey;
+      document.getElementById('cfg-bin').value = cfg.binId;
+      document.getElementById('settings-status').textContent = '';
+    }
+  };
+
+  window.saveSettings = function() {
+    cfg.masterKey = document.getElementById('cfg-key').value.trim();
+    cfg.binId = document.getElementById('cfg-bin').value.trim();
+    saveCfg();
+
+    var statusEl = document.getElementById('settings-status');
+
+    if (!cfg.masterKey) {
+      statusEl.className = 'settings-status err';
+      statusEl.textContent = 'Master Key is required.';
+      setSyncStatus('offline', 'offline');
+      return;
+    }
+
+    if (!cfg.binId) {
+      statusEl.className = 'settings-status';
+      statusEl.textContent = 'Creating new bin...';
+      cloudCreateBin(function(ok) {
+        if (ok) {
+          statusEl.className = 'settings-status ok';
+          statusEl.textContent = 'Connected! Bin ID: ' + cfg.binId;
+        } else {
+          statusEl.className = 'settings-status err';
+          statusEl.textContent = 'Failed to create bin. Check your Master Key.';
+        }
+      });
+    } else {
+      // Pull to verify connection
+      cloudPull(function(ok) {
+        if (ok) {
+          statusEl.className = 'settings-status ok';
+          statusEl.textContent = 'Connected and synced.';
+        } else {
+          statusEl.className = 'settings-status err';
+          statusEl.textContent = 'Connection failed. Check Key and Bin ID.';
+        }
+      });
+    }
+  };
+
+  window.testConnection = function() {
+    var key = document.getElementById('cfg-key').value.trim();
+    var bin = document.getElementById('cfg-bin').value.trim();
+    var statusEl = document.getElementById('settings-status');
+
+    if (!key || !bin) {
+      statusEl.className = 'settings-status err';
+      statusEl.textContent = 'Enter both fields to test.';
+      return;
+    }
+
+    statusEl.className = 'settings-status';
+    statusEl.textContent = 'Testing...';
+
+    fetch('https://api.jsonbin.io/v3/b/' + bin + '/latest?meta=false', {
+      method: 'GET',
+      headers: { 'X-Master-Key': key }
+    })
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function(json) {
+      var hasRecipes = !!(json && json.recipes);
+      var recipeCount = hasRecipes ? json.recipes.length : 0;
+      statusEl.className = 'settings-status ok';
+      statusEl.textContent = 'OK — ' + recipeCount + ' recipe(s) found.';
+    })
+    .catch(function(err) {
+      statusEl.className = 'settings-status err';
+      statusEl.textContent = 'Failed: ' + err.message;
+    });
+  };
+
+  window.syncPull = function() {
+    if (!isConfigured()) {
+      toggleSettings();
+      return;
+    }
+    cloudPull();
+  };
+
+  function getActiveRecipe() {
+    if (!data.activeId) return null;
+    return data.recipes.find(function(r) { return r.id === data.activeId; }) || null;
+  }
+
+  // ── Render ──
+  function render() {
+    var content = document.getElementById('content');
+    content.innerHTML = '';
+
+    var bar = document.createElement('div');
+    bar.className = 'recipe-bar';
+
+    if (data.recipes.length > 0) {
+      var sel = document.createElement('select');
+      sel.className = 'recipe-select';
+      data.recipes.forEach(function(r) {
+        var opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = r.name + ' (' + r.items.length + ')';
+        if (r.id === data.activeId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener('change', function() {
+        data.activeId = sel.value;
+        checkOrder = [];
+        saveData();
+        render();
+      });
+      bar.appendChild(sel);
+    }
+
+    var newBtn = document.createElement('button');
+    newBtn.className = 'btn-recipe-action';
+    newBtn.textContent = '+ New';
+    newBtn.addEventListener('click', newRecipe);
+    bar.appendChild(newBtn);
+
+    if (getActiveRecipe()) {
+      var delBtn = document.createElement('button');
+      delBtn.className = 'btn-recipe-action danger';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', function() { deleteRecipe(data.activeId); });
+      bar.appendChild(delBtn);
+    }
+
+    content.appendChild(bar);
+
+    var recipe = getActiveRecipe();
+    if (!recipe) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-main';
+      if (data.recipes.length === 0) {
+        empty.innerHTML = 'No recipes yet.<div class="empty-main-hint">Tap + New to create one.</div>';
+      } else {
+        empty.textContent = 'Select a recipe above.';
+      }
+      content.appendChild(empty);
+      return;
+    }
+
+    var listHeader = document.createElement('div');
+    listHeader.className = 'list-header';
+
+    var left = document.createElement('div');
+    left.className = 'list-header-left';
+
+    var title = document.createElement('div');
+    title.className = 'recipe-title';
+    title.textContent = recipe.name;
+    title.title = 'Tap to rename';
+    title.addEventListener('click', function() { editRecipeName(recipe, title); });
+    left.appendChild(title);
+
+    var checkedCount = recipe.items.filter(function(i) { return i.checked; }).length;
+    var counter = document.createElement('div');
+    counter.className = 'item-counter';
+    counter.textContent = checkedCount + ' / ' + recipe.items.length + ' checked';
+    left.appendChild(counter);
+    listHeader.appendChild(left);
+
+    var doneBtn = document.createElement('button');
+    doneBtn.className = 'btn-done';
+    doneBtn.textContent = 'Done';
+    doneBtn.disabled = checkedCount === 0;
+    doneBtn.addEventListener('click', function() { doneShopping(recipe); });
+    listHeader.appendChild(doneBtn);
+    content.appendChild(listHeader);
+
+    var progress = document.createElement('div');
+    progress.className = 'progress-bar';
+    var fill = document.createElement('div');
+    fill.className = 'progress-fill';
+    fill.style.width = (recipe.items.length > 0 ? (checkedCount / recipe.items.length * 100) : 0) + '%';
+    progress.appendChild(fill);
+    content.appendChild(progress);
+
+    var itemList = document.createElement('div');
+    itemList.className = 'item-list';
+
+    var unchecked = [], checked = [];
+    recipe.items.forEach(function(item, idx) {
+      if (item.checked) checked.push({ item: item, idx: idx });
+      else unchecked.push({ item: item, idx: idx });
+    });
+
+    if (recipe.items.length === 0) {
+      var ei = document.createElement('div');
+      ei.className = 'empty-items';
+      ei.textContent = 'No items yet. Add some below.';
+      itemList.appendChild(ei);
+    }
+
+    unchecked.forEach(function(obj) { itemList.appendChild(buildItem(recipe, obj.item, obj.idx)); });
+
+    if (unchecked.length > 0 && checked.length > 0) {
+      var div = document.createElement('div');
+      div.className = 'checked-divider';
+      itemList.appendChild(div);
+    }
+
+    checked.forEach(function(obj) { itemList.appendChild(buildItem(recipe, obj.item, obj.idx)); });
+    content.appendChild(itemList);
+
+    var addRow = document.createElement('div');
+    addRow.className = 'add-item-row';
+    var addInput = document.createElement('input');
+    addInput.className = 'add-item-input';
+    addInput.type = 'text';
+    addInput.placeholder = 'Add item...';
+    var addBtn = document.createElement('button');
+    addBtn.className = 'btn-add-item';
+    addBtn.textContent = 'Add';
+
+    function addItem() {
+      var val = addInput.value.trim();
+      if (!val) { addInput.focus(); return; }
+      recipe.items.push({
+        id: 'i-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+        name: val,
+        checked: false,
+        sortScore: recipe.items.length
+      });
+      saveData();
+      render();
+      setTimeout(function() {
+        var inp = document.querySelector('.add-item-input');
+        if (inp) inp.focus();
+      }, 10);
+    }
+
+    addInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') addItem(); });
+    addBtn.addEventListener('click', addItem);
+    addRow.appendChild(addInput);
+    addRow.appendChild(addBtn);
+    content.appendChild(addRow);
+  }
+
+  function buildItem(recipe, itemData, idx) {
+    var row = document.createElement('div');
+    row.className = 'grocery-item' + (itemData.checked ? ' checked' : '');
+
+    var cb = document.createElement('div');
+    cb.className = 'item-checkbox';
+    cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>';
+    row.appendChild(cb);
+
+    var text = document.createElement('div');
+    text.className = 'item-text';
+    text.textContent = itemData.name;
+    row.appendChild(text);
+
+    var actions = document.createElement('div');
+    actions.className = 'item-actions';
+
+    var editBtn = document.createElement('button');
+    editBtn.className = 'item-action-btn';
+    editBtn.innerHTML = '&#9998;';
+    editBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      editItem(recipe, idx, text);
+    });
+    actions.appendChild(editBtn);
+
+    var delBtn = document.createElement('button');
+    delBtn.className = 'item-action-btn delete';
+    delBtn.innerHTML = '&times;';
+    delBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      recipe.items.splice(idx, 1);
+      saveData();
+      render();
+    });
+    actions.appendChild(delBtn);
+    row.appendChild(actions);
+
+    row.addEventListener('click', function() {
+      itemData.checked = !itemData.checked;
+      if (itemData.checked) checkOrder.push(itemData.id);
+      else checkOrder = checkOrder.filter(function(id) { return id !== itemData.id; });
+      saveData();
+      render();
+    });
+
+    return row;
+  }
+
+  function editItem(recipe, idx, textEl) {
+    var itemData = recipe.items[idx];
+    var orig = itemData.name;
+    var input = document.createElement('input');
+    input.className = 'item-edit-input';
+    input.value = orig;
+    textEl.replaceWith(input);
+    input.focus();
+    input.select();
+
+    var saved = false;
+    function save() {
+      if (saved) return; saved = true;
+      var val = input.value.trim();
+      if (val) itemData.name = val;
+      saveData(); render();
+    }
+    input.addEventListener('blur', save);
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); save(); }
+      if (e.key === 'Escape') { saved = true; render(); }
+    });
+  }
+
+  function editRecipeName(recipe, titleEl) {
+    var orig = recipe.name;
+    var input = document.createElement('input');
+    input.className = 'recipe-title-input';
+    input.value = orig;
+    titleEl.replaceWith(input);
+    input.focus();
+    input.select();
+
+    var saved = false;
+    function save() {
+      if (saved) return; saved = true;
+      var val = input.value.trim();
+      if (val) recipe.name = val;
+      saveData(); render();
+    }
+    input.addEventListener('blur', save);
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); save(); }
+      if (e.key === 'Escape') { saved = true; render(); }
+    });
+  }
+
+  function doneShopping(recipe) {
+    if (checkOrder.length > 1) {
+      var posMap = {};
+      checkOrder.forEach(function(id, i) { posMap[id] = i; });
+      var alpha = 0.4;
+      recipe.items.forEach(function(item) {
+        if (posMap.hasOwnProperty(item.id)) {
+          var newPos = posMap[item.id];
+          item.sortScore = typeof item.sortScore === 'number'
+            ? item.sortScore * (1 - alpha) + newPos * alpha
+            : newPos;
+        }
+      });
+      recipe.items.sort(function(a, b) {
+        return (typeof a.sortScore === 'number' ? a.sortScore : 9999) -
+               (typeof b.sortScore === 'number' ? b.sortScore : 9999);
+      });
+    }
+
+    recipe.items.forEach(function(item) { item.checked = false; });
+    checkOrder = [];
+    saveData();
+    render();
+
+    var el = document.getElementById('save-flash');
+    el.textContent = 'list reordered & reset';
+    el.classList.add('visible');
+    clearTimeout(el._t);
+    el._t = setTimeout(function() {
+      el.classList.remove('visible');
+      el.textContent = 'saved';
+    }, 2000);
+  }
+
+  function newRecipe() {
+    var recipe = {
+      id: 'r-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+      name: 'New Recipe',
+      items: []
+    };
+    data.recipes.push(recipe);
+    data.activeId = recipe.id;
+    checkOrder = [];
+    saveData();
+    render();
+    setTimeout(function() {
+      var t = document.querySelector('.recipe-title');
+      if (t) editRecipeName(getActiveRecipe(), t);
+    }, 50);
+  }
+
+  function deleteRecipe(id) {
+    showConfirm('Delete this recipe and all its items?', function() {
+      data.recipes = data.recipes.filter(function(r) { return r.id !== id; });
+      if (data.activeId === id)
+        data.activeId = data.recipes.length > 0 ? data.recipes[0].id : null;
+      checkOrder = [];
+      saveData();
+      render();
+    });
+  }
+
+  function showConfirm(msg, onConfirm) {
+    var overlay = document.createElement('div');
+    overlay.className = 'confirm-overlay';
+    var box = document.createElement('div');
+    box.className = 'confirm-box';
+    box.innerHTML = '<p>' + msg + '</p><div class="confirm-actions">' +
+      '<button class="confirm-cancel">Cancel</button>' +
+      '<button class="confirm-danger">Delete</button></div>';
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    box.querySelector('.confirm-cancel').addEventListener('click', function() { overlay.remove(); });
+    box.querySelector('.confirm-danger').addEventListener('click', function() { overlay.remove(); onConfirm(); });
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
+  }
+
+  // ── Init ──
+  render();
+
+  // Auto-pull on startup if configured
+  if (isConfigured()) {
+    cloudPull();
+  } else {
+    setSyncStatus('offline', 'not configured');
+  }
+})();
+</script>
+
+</body>
+</html>
